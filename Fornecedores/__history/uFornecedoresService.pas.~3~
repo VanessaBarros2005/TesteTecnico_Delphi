@@ -1,0 +1,49 @@
+unit uFornecedorService;
+
+interface
+
+uses
+  System.SysUtils,
+  uFornecedorDAO;
+
+type
+  TFornecedorService = class
+  private
+    FDAO: TFornecedorDAO;
+  public
+    constructor Create;
+    destructor Destroy; override;
+    procedure Salvar(AID: Integer; ANome: string; Estado: Integer);
+    procedure Excluir(AID: Integer);
+  end;
+
+implementation
+
+constructor TFornecedorService.Create;
+begin
+  FDAO := TFornecedorDAO.Create;
+end;
+
+destructor TFornecedorService.Destroy;
+begin
+  FDAO.Free;
+  inherited;
+end;
+
+procedure TFornecedorService.Salvar(AID: Integer; ANome: string; Estado: Integer);
+begin
+  if Trim(ANome) = '' then
+    raise Exception.Create('Nome obrigatorio.');
+
+  if Estado = 1 then
+    FDAO.Inserir(AID, ANome)
+  else
+    FDAO.Alterar(AID, ANome);
+end;
+
+procedure TFornecedorService.Excluir(AID: Integer);
+begin
+  FDAO.Excluir(AID);
+end;
+
+end.

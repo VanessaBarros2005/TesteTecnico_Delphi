@@ -1,0 +1,54 @@
+unit uProdutosService;
+
+interface
+
+uses
+  System.SysUtils,
+  uProdutosDAO;
+
+type
+  TProdutoService = class
+  private
+    FDAO: TProdutoDAO;
+  public
+    constructor Create;
+    destructor Destroy; override;
+    procedure Salvar(AID: string; ANome: string; AValor: Currency; Estado: Integer);
+    procedure Excluir(AID: string);
+  end;
+
+implementation
+
+constructor TProdutoService.Create;
+begin
+  FDAO := TProdutoDAO.Create;
+end;
+
+destructor TProdutoService.Destroy;
+begin
+  FDAO.Free;
+  inherited;
+end;
+
+procedure TProdutoService.Salvar(AID: string; ANome: string; AValor: Currency; Estado: Integer);
+begin
+  if Trim(ANome) = '' then
+    raise Exception.Create('Nome do produto obrigatorio.');
+
+  if AValor <= 0 then
+    raise Exception.Create('Valor deve ser maior que zero.');
+
+  if Estado = 1 then
+    FDAO.Inserir(AID, ANome, AValor)
+  else
+    FDAO.Alterar(AID, ANome, AValor);
+end;
+
+procedure TProdutoService.Excluir(AID: string);
+begin
+  if Trim(AID) = '' then
+    raise Exception.Create('ID invalido.');
+  FDAO.Excluir(AID);
+end;
+
+end.

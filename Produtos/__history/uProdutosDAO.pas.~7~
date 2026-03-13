@@ -1,0 +1,100 @@
+unit uProdutosDAO;
+
+interface
+
+uses
+  System.SysUtils,
+  uModuloDados,
+  FireDAC.Comp.Client;
+
+type
+  TProdutosDAO = class
+  public
+    procedure Inserir(AID: string; ANome: string; AValor: Currency; ACodFor: Integer);
+    procedure Alterar(AID: string; ANome: string; AValor: Currency; ACodFor: Integer);
+    procedure Excluir(AID: string);
+  end;
+
+implementation
+
+procedure TProdutosDAO.Inserir(AID: string; ANome: string; AValor: Currency; ACodFor: Integer);
+var
+  LQuery: TFDQuery;
+begin
+  LQuery := TFDQuery.Create(nil);
+  try
+    LQuery.Connection := dmDados.Conexao_banco;
+
+    LQuery.SQL.Text := 'INSERT INTO TBL_PRODUTO (COD_PRO, NOME) VALUES (:ID, :NOME)';
+    LQuery.ParamByName('ID').AsString := AID;
+    LQuery.ParamByName('NOME').AsString := ANome;
+    LQuery.ExecSQL;
+
+    LQuery.SQL.Clear;
+    LQuery.SQL.Text := 'INSERT INTO TBL_FORPRO (COD_FOR, COD_PRO, VALOR) VALUES'+
+    ' (:FOR, :PRO, :VAL)';
+    LQuery.ParamByName('FOR').AsInteger := ACodFor;
+    LQuery.ParamByName('PRO').AsString  := AID;
+    LQuery.ParamByName('VAL').AsCurrency := AValor;
+    LQuery.ExecSQL;
+  finally
+    LQuery.Free;
+  end;
+end;
+
+procedure TProdutosDAO.Alterar(AID: string; ANome: string; AValor: Currency; ACodFor: Integer);
+var
+  LQuery: TFDQuery;
+begin
+  LQuery := TFDQuery.Create(nil);
+  try
+    LQuery.Connection := dmDados.Conexao_banco;
+
+    LQuery.SQL.Text := 'UPDATE TBL_PRODUTO SET NOME = :NOME WHERE COD_PRO = :ID';
+    LQuery.ParamByName('ID').AsString := AID;
+    LQuery.ParamByName('NOME').AsString := ANome;
+    LQuery.ExecSQL;
+
+    LQuery.SQL.Clear;
+    LQuery.SQL.Text := 'UPDATE TBL_FORPRO SET VALOR = :VAL WHERE COD_PRO = :PRO AND COD_FOR = :FOR';
+    LQuery.ParamByName('VAL').AsCurrency := AValor;
+    LQuery.ParamByName('PRO').AsString := AID;
+    LQuery.ParamByName('FOR').AsInteger := ACodFor;
+    LQuery.ExecSQL;
+
+    if LQuery.RowsAffected = 0 then
+    begin
+      LQuery.SQL.Clear;
+      LQuery.SQL.Text := 'INSERT INTO TBL_FORPRO (COD_FOR, COD_PRO, VALOR) VALUES (:FOR, :PRO, :VAL)';
+      LQuery.ParamByName('FOR').AsInteger := ACodFor;
+      LQuery.ParamByName('PRO').AsString := AID;
+      LQuery.ParamByName('VAL').AsCurrency := AValor;
+      LQuery.ExecSQL;
+    end;
+  finally
+    LQuery.Free;
+  end;
+end;
+
+procedure TProdutosDAO.Excluir(AID: string);
+var
+  LQuery: TFDQuery;
+begin
+  LQuery := TFDQuery.Create(nil);
+  try
+    LQuery.Connection := dmDados.Conexao_banco;
+
+    LQuery.SQL.Text := 'DELETE FROM TBL_FORPRO WHERE COD_PRO = :ID';
+    LQuery.ParamByName('ID').AsString := AID;
+    LQuery.ExecSQL;
+
+    LQuery.SQL.Clear;
+    LQuery.SQL.Text := 'DELETE FROM TBL_PRODUTO WHERE COD_PRO = :ID';
+    LQuery.ParamByName('ID').AsString := AID;
+    LQuery.ExecSQL;
+  finally
+    LQuery.Free;
+  end;
+end;
+
+end.

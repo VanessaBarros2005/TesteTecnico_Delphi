@@ -1,0 +1,59 @@
+unit uProdutosService;
+
+interface
+
+uses
+  System.SysUtils, uProdutosDAO;
+
+const
+  ESTADO_INCLUSAO = 1;
+
+type
+  TProdutosService = class
+  private
+    FDAO: TProdutosDAO;
+  public
+    constructor Create;
+    destructor Destroy; override;
+    procedure Salvar(AID: string; ANome: string; AValor: Currency; Estado: Integer);
+    procedure Excluir(AID: string);
+  end;
+
+implementation
+
+constructor TProdutosService.Create;
+begin
+  FDAO := TProdutosDAO.Create;
+end;
+
+destructor TProdutosService.Destroy;
+begin
+  FDAO.Free;
+  inherited;
+end;
+
+procedure TProdutosService.Salvar(AID: string; ANome: string; AValor: Currency; Estado: Integer);
+var
+  LCodFor: Integer;
+begin
+  if Trim(ANome) = '' then
+    raise Exception.Create('Nome do produto obrigatorio.');
+
+  if AValor <= 0 then
+    raise Exception.Create('Valor deve ser maior que zero.');
+
+  LCodFor := FDAO.BuscarPrimeiroFornecedor;
+
+  if Estado = ESTADO_INCLUSAO then
+    FDAO.Inserir(AID, ANome, AValor, LCodFor)
+  else
+    FDAO.Alterar(AID, ANome, AValor, LCodFor);
+end;
+
+procedure TProdutosService.Excluir(AID: string);
+begin
+  if Trim(AID) <> '' then
+    FDAO.Excluir(AID);
+end;
+
+end.

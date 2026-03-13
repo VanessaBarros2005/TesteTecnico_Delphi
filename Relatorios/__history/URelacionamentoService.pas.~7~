@@ -1,0 +1,70 @@
+unit uRelacionamentoService;
+
+interface
+
+uses
+  System.SysUtils,
+  uRelacionamentoDAO,
+  FireDAC.Comp.Client,
+  Data.DB;
+
+const
+  LIMITE_ITENS_FORNECEDOR = 3;
+  LIMITE_VALOR_REAIS = 1000;
+
+type
+  TRelacionamentoService = class
+  private
+    FDAO: TRelacionamentoDAO;
+  public
+    constructor Create;
+    destructor Destroy; override;
+    procedure VincularProduto(ACodFor: Integer; ACodPro: string);
+    procedure DesvincularProduto(ACodFor: Integer; ACodPro: string);
+    procedure ListarTudo(AQry: TFDQuery);
+  end;
+
+implementation
+
+constructor TRelacionamentoService.Create;
+begin
+  FDAO := TRelacionamentoDAO.Create;
+end;
+
+destructor TRelacionamentoService.Destroy;
+begin
+  FDAO.Free;
+  inherited;
+end;
+
+procedure TRelacionamentoService.VincularProduto(ACodFor: Integer; ACodPro: string);
+var
+  LQtd: Integer;
+  LTotalExistente, LValorNovoProd: Currency;
+begin
+  LQtd := FDAO.BuscarQuantidadeProdutos(ACodFor);
+  if LQtd >= LIMITE_ITENS_FORNECEDOR then
+    raise Exception.CreateFmt('Fornecedor ja possui o limite de %d produtos.',
+     [LIMITE_ITENS_FORNECEDOR]);
+
+  LValorNovoProd := FDAO.BuscarValorProduto(ACodPro);
+  LTotalExistente := FDAO.SomarValorProdutosFornecedor(ACodFor);
+
+  if (LTotalExistente + LValorNovoProd) > LIMITE_VALOR_REAIS then
+    raise Exception.CreateFmt('Soma excede o limite de R$ %n.',
+     [LIMITE_VALOR_REAIS * 1.0]);
+
+  FDAO.InserirVinculo(ACodFor, ACodPro, LValorNovoProd);
+end;
+
+procedure TRelacionamentoService.DesvincularProduto(ACodFor: Integer; ACodPro: string);
+begin
+  FDAO.ExcluirVinculo(ACodFor, ACodPro);
+end;
+
+procedure TRelacionamentoService.ListarTudo(AQry: TFDQuery);
+begin
+  FDAO.ListarRelacionamentoCompleto(AQry);
+end;
+
+end.

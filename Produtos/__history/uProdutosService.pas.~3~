@@ -1,0 +1,85 @@
+unit uProdutosService;
+
+interface
+
+uses
+  System.SysUtils,
+  uProdutosDAO,
+  uModuloDados,
+  FireDAC.Comp.Client;
+
+const
+  ESTADO_PARADO = 0;
+  ESTADO_INCLUSAO = 1;
+  ESTADO_ALTERACAO = 2;
+  VALOR_MINIMO_PERMITIDO = 0;
+
+type
+  TProdutosService = class
+  private
+    FDAO: TProdutosDAO;
+    function ObterCodFornecedorPadrao: Integer;
+  public
+    constructor Create;
+    destructor Destroy; override;
+    procedure Salvar(AID: string; ANome: string; AValor: Currency; Estado: Integer);
+    procedure Excluir(AID: string);
+  end;
+
+implementation
+
+constructor TProdutosService.Create;
+begin
+  FDAO := TProdutosDAO.Create;
+end;
+
+destructor TProdutosService.Destroy;
+begin
+  FDAO.Free;
+  inherited;
+end;
+
+function TProdutosService.ObterCodFornecedorPadrao: Integer;
+var
+  LQuery: TFDQuery;
+begin
+  Result := 1;
+  LQuery := TFDQuery.Create(nil);
+  try
+    LQuery.Connection := dmDados.Conexao_banco;
+    LQuery.SQL.Text := 'SELECT FIRST 1 COD_FOR FROM TBL_FORNEC';
+    LQuery.Open;
+    if not LQuery.IsEmpty then
+      Result := LQuery.FieldByName('COD_FOR').AsInteger;
+  finally
+    LQuery.Free;
+  end;
+end;
+
+procedure TProdutosService.Salvar(AID: string; ANome: string; AValor: Currency; Estado: Integer);
+var
+  LCodFor: Integer;
+begin
+  if Trim(ANome) = '' then
+    raise Exception.Create('Nome do produto obrigatorio.');
+
+  if AValor <= VALOR_MINIMO_PERMITIDO then
+    raise Exception.Create('Valor deve ser maior que zero.');
+
+  LCodFor := ObterCodFornecedorPadrao;
+
+  if Estado = ESTADO_INCLUSAO then
+    FDAO.Inserir(AID, ANome, AValor, LCodFor)
+  else if Estado = ESTADO_ALTERACAO then
+    FDAO.Alterar(AID, ANome, AValor, LCodFor);
+end;
+
+procedure TProdutosService.Excluir(AID: string);
+begin
+  if Trim(AID) = '' then
+    raise Exception.Create('ID invalido.');
+
+  FDAO.Excluir(AID);
+end;
+
+end.

@@ -1,0 +1,77 @@
+unit uRelacionamentoService;
+
+interface
+
+uses
+  System.SysUtils, FireDAC.Comp.Client, URelacionamentoDAO;
+
+const
+  LIMITE_ITENS_FORNECEDOR = 10;
+  LIMITE_VALOR_REAIS = 10000.00;
+
+type
+  TRelacionamentoService = class
+  private
+    FDAO: TRelacionamentoDAO;
+  public
+    constructor Create;
+    destructor Destroy; override;
+    procedure ListarTudo(AQry: TFDQuery);
+    procedure VincularProduto(ACodFor: Integer; ACodPro: string; AValor: Currency);
+    procedure DesvincularProduto(ACodFor: Integer; ACodPro: string);
+    procedure CarregarListasAuxiliares(AQryFor, AQryPro: TFDQuery);
+    procedure GerarDadosRelatorio(AQry: TFDQuery);
+  end;
+
+implementation
+
+constructor TRelacionamentoService.Create;
+begin
+  FDAO := TRelacionamentoDAO.Create;
+end;
+
+destructor TRelacionamentoService.Destroy;
+begin
+  FDAO.Free;
+  inherited;
+end;
+
+procedure TRelacionamentoService.VincularProduto(ACodFor: Integer; ACodPro: string; AValor: Currency);
+var
+  LQtd: Integer;
+  LTotalExistente: Currency;
+begin
+  LQtd := FDAO.BuscarQuantidadeProdutos(ACodFor);
+  if LQtd >= LIMITE_ITENS_FORNECEDOR then
+    raise Exception.CreateFmt('Fornecedor ja possui o limite de %d produtos.', [LIMITE_ITENS_FORNECEDOR]);
+
+  LTotalExistente := FDAO.SomarValorProdutosFornecedor(ACodFor);
+
+  if (LTotalExistente + AValor) > LIMITE_VALOR_REAIS then
+    raise Exception.CreateFmt('Soma excede o limite de R$ %n.', [LIMITE_VALOR_REAIS * 1.0]);
+
+  FDAO.InserirVinculo(ACodFor, ACodPro, AValor);
+end;
+
+procedure TRelacionamentoService.ListarTudo(AQry: TFDQuery);
+begin
+  FDAO.ListarRelacionamentoCompleto(AQry);
+end;
+
+procedure TRelacionamentoService.DesvincularProduto(ACodFor: Integer; ACodPro: string);
+begin
+  FDAO.ExcluirVinculo(ACodFor, ACodPro);
+end;
+
+procedure TRelacionamentoService.GerarDadosRelatorio(AQry: TFDQuery);
+begin
+  FDAO.ListarParaRelatorio(AQry);
+end;
+
+procedure TRelacionamentoService.CarregarListasAuxiliares(AQryFor, AQryPro: TFDQuery);
+begin
+  FDAO.ObterListaFornecedores(AQryFor);
+  FDAO.ObterListaProdutos(AQryPro);
+end;
+
+end.

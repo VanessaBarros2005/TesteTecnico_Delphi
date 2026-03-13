@@ -1,0 +1,56 @@
+object dmDados: TdmDados
+  OnCreate = DataModuleCreate
+  Height = 1080
+  Width = 1440
+  PixelsPerInch = 144
+  object Conexao_banco: TFDConnection
+    Params.Strings = (
+      
+        'Database=C:\Users\Vanessa\Desktop\TesteProg_remoto\VEC_Teste_Del' +
+        'phi.db'
+      'DriverID=SQLite')
+    Connected = True
+    LoginPrompt = False
+    Left = 192
+    Top = 120
+  end
+  object FDPhysSQLiteDriverLink1: TFDPhysSQLiteDriverLink
+    Left = 408
+    Top = 144
+  end
+  object qryFornecedores: TFDQuery
+    Connection = Conexao_banco
+    SQL.Strings = (
+      ''
+      '')
+    Left = 288
+    Top = 120
+  end
+  object qryProdutos: TFDQuery
+    Connection = Conexao_banco
+    SQL.Strings = (
+      ''
+      '')
+    Left = 208
+    Top = 344
+  end
+  object qryRelacionamento: TFDQuery
+    Connection = Conexao_banco
+    SQL.Strings = (
+      '')
+    Left = 408
+    Top = 320
+  end
+  object qryRelatFinal: TFDQuery
+    Connection = Conexao_banco
+    SQL.Strings = (
+      'SELECT '#39#39' AS FORNECEDOR, '#39#39' AS PRODUTO, 0.0 AS VALOR WHERE 1=0')
+    Left = 368
+    Top = 496
+  end
+  object DataSource1: TDataSource
+    DataSet = qryFornecedores
+    Left = 584
+    Top = 448
+  end
+end

@@ -1,0 +1,65 @@
+unit uFornecedoresDAO;
+
+interface
+
+uses
+  System.SysUtils, FireDAC.Comp.Client, uModuloDados;
+
+type
+  TFornecedoresDAO = class
+  public
+    procedure Inserir(AID: Integer; ANome: string);
+    procedure Alterar(AID: Integer; ANome: string);
+    procedure Excluir(AID: Integer);
+  end;
+
+implementation
+
+procedure TFornecedoresDAO.Inserir(AID: Integer; ANome: string);
+var
+  LQuery: TFDQuery;
+begin
+  LQuery := TFDQuery.Create(nil);
+  try
+    LQuery.Connection := dmDados.Conexao_banco;
+    LQuery.SQL.Text := 'INSERT INTO TBL_FORNEC (COD_FOR, NOME) VALUES (:ID, :NOME)';
+    LQuery.ParamByName('ID').AsInteger := AID;
+    LQuery.ParamByName('NOME').AsString := ANome;
+    LQuery.ExecSQL;
+  finally
+    LQuery.Free;
+  end;
+end;
+
+procedure TFornecedoresDAO.Alterar(AID: Integer; ANome: string);
+var
+  LQuery: TFDQuery;
+begin
+  LQuery := TFDQuery.Create(nil);
+  try
+    LQuery.Connection := dmDados.Conexao_banco;
+    LQuery.SQL.Text := 'UPDATE TBL_FORNEC SET NOME = :NOME WHERE COD_FOR = :ID';
+    LQuery.ParamByName('ID').AsInteger := AID;
+    LQuery.ParamByName('NOME').AsString := ANome;
+    LQuery.ExecSQL;
+  finally
+    LQuery.Free;
+  end;
+end;
+
+procedure TFornecedoresDAO.Excluir(AID: Integer);
+var
+  LQuery: TFDQuery;
+begin
+  LQuery := TFDQuery.Create(nil);
+  try
+    LQuery.Connection := dmDados.Conexao_banco;
+    LQuery.SQL.Text := 'DELETE FROM TBL_FORNEC WHERE COD_FOR = :ID';
+    LQuery.ParamByName('ID').AsInteger := AID;
+    LQuery.ExecSQL;
+  finally
+    LQuery.Free;
+  end;
+end;
+
+end.

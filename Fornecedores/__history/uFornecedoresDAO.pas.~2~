@@ -1,0 +1,33 @@
+unit uFornecedoresDAO;
+
+interface
+
+uses
+  System.SysUtils, FireDAC.Comp.Client, FireDAC.Stan.Param, uModuloDados;
+
+type
+  TFornecedorDAO = class
+  public
+    procedure Inserir(AID: Integer; ANome: string);
+    procedure Alterar(AID: Integer; ANome: string);
+    procedure Excluir(AID: Integer);
+  end;
+
+implementation
+
+procedure TFornecedorDAO.Inserir(AID: Integer; ANome: string);
+begin
+  dmDados.Conexao.ExecSQL('INSERT INTO TBL_FORNEC (COD_FOR, NOME) VALUES (:ID, :NOME)', [AID, ANome]);
+end;
+
+procedure TFornecedorDAO.Alterar(AID: Integer; ANome: string);
+begin
+  dmDados.Conexao.ExecSQL('UPDATE TBL_FORNEC SET NOME = :NOME WHERE COD_FOR = :ID', [ANome, AID]);
+end;
+
+procedure TFornecedorDAO.Excluir(AID: Integer);
+begin
+  dmDados.Conexao.ExecSQL('DELETE FROM TBL_FORNEC WHERE COD_FOR = :ID', [AID]);
+end;
+
+end.

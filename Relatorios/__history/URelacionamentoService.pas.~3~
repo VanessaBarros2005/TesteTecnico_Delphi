@@ -1,0 +1,54 @@
+unit uRelacionamentoService;
+
+interface
+
+uses
+  System.UITypes, System.SysUtils, uModuloDados;
+
+const
+  LIMITE_ITENS_FORNECEDOR = 3;
+  LIMITE_VALOR_REAIS = 1000;
+  VALOR_ZERO = 0;
+
+type
+  TRelacionamentoService = class
+  public
+    procedure VincularProduto(ACodFor: Integer; ACodPro: string);
+    procedure DesvincularProduto(ACodFor: Integer; ACodPro: string);
+  end;
+
+implementation
+
+procedure TRelacionamentoService.VincularProduto(ACodFor: Integer; ACodPro: string);
+var
+  vQtd: Integer;
+  vTotalExistente, vValorNovoProd: Currency;
+begin
+  vQtd := dmDados.Conexao.ExecSQLScalar('SELECT COUNT(*) FROM TBL_FORPRO'+
+  ' WHERE COD_FOR = :ID', [ACodFor]);
+
+  if vQtd >= LIMITE_ITENS_FORNECEDOR then
+    raise Exception.CreateFmt('Fornecedor ja possui o limite de %d produtos.',
+     [LIMITE_ITENS_FORNECEDOR]);
+
+  vValorNovoProd := dmDados.Conexao.ExecSQLScalar('SELECT VALOR FROM TBL_PRODUTO '+
+  ' WHERE COD_PRO = :ID', [ACodPro]);
+  vTotalExistente := dmDados.Conexao.ExecSQLScalar('SELECT COALESCE(SUM(VALOR), 0)'+
+  ' FROM TBL_FORPRO WHERE COD_FOR = :ID', [ACodFor]);
+
+  if (vTotalExistente + vValorNovoProd) > LIMITE_VALOR_REAIS then
+    raise Exception.CreateFmt('Soma excede o limite de R$ %.2f (Total atual: R$ %.2f).',
+      [FloatToStr(LIMITE_VALOR_REAIS), FloatToStr(vTotalExistente + vValorNovoProd)]);
+
+  dmDados.Conexao.ExecSQL('INSERT INTO TBL_FORPRO (COD_FOR, COD_PRO, VALOR)'+
+  ' VALUES (:F, :P, :V)',
+    [ACodFor, ACodPro, vValorNovoProd]);
+end;
+
+procedure TRelacionamentoService.DesvincularProduto(ACodFor: Integer; ACodPro: string);
+begin
+  dmDados.Conexao.ExecSQL('DELETE FROM TBL_FORPRO WHERE COD_FOR = :F'+
+  ' AND COD_PRO = :P', [ACodFor, ACodPro]);
+end;
+
+end.
